@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оплата — Продавать, не продавая</title>
+<style>
+  :root{
+    --navy:#1B2A4A; --navy-deep:#121D33; --orange:#E85D2F; --gold:#C79A3B;
+    --ink:#1c1c1c; --paper:#FDFCFA; --line:#E4E1DA;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--paper); line-height:1.5;}
+  .wrap{max-width:640px; margin:0 auto; padding:40px 20px;}
+  h1{font-size:24px; color:var(--navy); font-weight:800; margin-bottom:6px;}
+  .lede{color:#666; font-size:14.5px; margin-bottom:28px;}
+
+  .tariff-tabs{display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap;}
+  .tariff-tab{
+    flex:1; min-width:150px; border:1.5px solid var(--line); border-radius:12px; padding:14px;
+    cursor:pointer; text-align:center; background:#fff;
+  }
+  .tariff-tab.active{border-color:var(--orange); background:#FFF6F2;}
+  .tariff-tab .name{font-size:13px; color:#666;}
+  .tariff-tab .price{font-size:20px; font-weight:800; color:var(--navy);}
+  .tariff-tab .old-price{font-size:12px; color:#aaa; text-decoration:line-through; margin-right:4px; font-weight:500;}
+
+  .method-tabs{display:flex; gap:8px; margin-bottom:18px;}
+  .method-tab{
+    padding:10px 18px; border-radius:999px; border:1px solid var(--line); background:#fff;
+    font-size:14px; font-weight:600; cursor:pointer; color:#555;
+  }
+  .method-tab.active{background:var(--navy); color:#fff; border-color:var(--navy);}
+
+  .method-panel{display:none; background:#fff; border:1px solid var(--line); border-radius:16px; padding:24px;}
+  .method-panel.active{display:block;}
+  .row{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);}
+  .row:last-child{border-bottom:none;}
+  .row .label{color:#777; font-size:13.5px;}
+  .row .value{font-weight:700; color:var(--navy); font-size:15px;}
+  .copy-btn{
+    border:1px solid var(--line); background:#F4F1EC; border-radius:8px; padding:6px 12px;
+    font-size:12.5px; cursor:pointer; color:var(--navy);
+  }
+  .qr-placeholder{
+    width:180px; height:180px; margin:16px auto; background:#F4F1EC; border:1px dashed #ccc;
+    border-radius:12px; display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:12.5px; color:#999; padding:12px;
+  }
+  .value-row{display:flex; align-items:center; gap:8px;}
+  .copy-icon{
+    border:none; background:#F4F1EC; border-radius:6px; width:26px; height:26px; cursor:pointer;
+    font-size:13px; color:var(--navy); flex-shrink:0;
+  }
+  .copy-icon.copied{background:#DCEFE9; color:var(--gold);}
+  .comment-hint{
+    background:#FAF3E3; border:1px solid var(--gold); border-radius:10px; padding:12px 14px;
+    font-size:13.5px; color:#5c4a20; margin-top:16px;
+  }
+  .timer-banner{
+    display:flex; align-items:center; gap:12px; background:linear-gradient(135deg, var(--navy), var(--navy-deep));
+    color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:24px;
+  }
+  .hourglass{font-size:26px; display:inline-block; animation:flip 2.4s ease-in-out infinite;}
+  @keyframes flip{
+    0%, 40%{transform:rotate(0deg);}
+    50%, 90%{transform:rotate(180deg);}
+    100%{transform:rotate(180deg);}
+  }
+  .timer-text{font-size:13px; color:rgba(255,255,255,.75);}
+  .timer-count{font-size:19px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums;}
+
+  .steps{margin-top:22px; font-size:14px; color:#444;}
+  .steps li{margin-bottom:8px; margin-left:18px;}
+
+  .confirm-btn{
+    display:block; text-align:center; margin-top:24px; background:var(--orange); color:#fff;
+    padding:16px; border-radius:12px; font-weight:800; text-decoration:none; font-size:15.5px;
+  }
+  .note{font-size:12.5px; color:#999; margin-top:10px; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Оплата гайда</h1>
+  <p class="lede">Выбери тариф и способ оплаты. После перевода нажми кнопку внизу — подтверждение обычно занимает до 30 минут, гайд придёт прямо в Telegram.</p>
+
+  <div class="timer-banner">
+    <span class="hourglass">⏳</span>
+    <div>
+      <div class="timer-text">Скидка действует ограниченное время</div>
+      <div class="timer-count" id="countdown">23:59:59</div>
+    </div>
+  </div>
+
+  <div class="tariff-tabs">
+    <div class="tariff-tab active" data-tariff="990" onclick="selectTariff(this,'990')">
+      <div class="name">Гайд</div><div class="price"><span class="old-price">2000₽</span>990₽</div>
+    </div>
+    <div class="tariff-tab" data-tariff="1490" onclick="selectTariff(this,'1490')">
+      <div class="name">Гайд + чат</div><div class="price"><span class="old-price">3000₽</span>1490₽</div>
+    </div>
+    <div class="tariff-tab" data-tariff="4990" onclick="selectTariff(this,'4990')">
+      <div class="name">+ созвон</div><div class="price"><span class="old-price">10000₽</span>4990₽</div>
+    </div>
+  </div>
+
+  <div class="method-tabs">
+    <div class="method-tab active" onclick="selectMethod(this,'sbp')">🇷🇺 СБП</div>
+    <div class="method-tab" onclick="selectMethod(this,'kaspi')">🇰🇿 Kaspi</div>
+  </div>
+
+  <div class="method-panel active" id="panel-sbp">
+    <div class="row"><span class="label">Банк получателя</span><span class="value">Т-Банк</span></div>
+    <div class="row">
+      <span class="label">Номер телефона</span>
+      <span class="value-row">
+        <span class="value" id="sbp-phone">+7 983 126-47-57</span>
+        <button class="copy-icon" onclick="copyText('+79831264757', this)">⧉</button>
+      </span>
+    </div>
+    <div class="row"><span class="label">Получатель</span><span class="value">Никита Ж.</span></div>
+    <div class="row"><span class="label">Сумма</span><span class="value" id="sbp-amount">990₽</span></div>
+    <img class="qr-placeholder" id="sbp-qr" src="sbp_qr.jpeg" alt="QR для оплаты Т-Банк" style="object-fit:contain; padding:8px; border:1px solid var(--line); background:#fff;">
+    <div style="text-align:center; font-size:12px; color:#999; margin-top:-8px; margin-bottom:16px;">Договор №8060294476</div>
+    <ol class="steps">
+      <li>Открой приложение Т-Банка (или любого банка — СБП работает между всеми банками)</li>
+      <li>Переводы → По номеру телефона</li>
+      <li>Вставь скопированный номер, укажи сумму и переведи</li>
+    </ol>
+    <div class="comment-hint">💬 В комментарии к переводу укажи слово «гайд» — так мы быстрее сможем обработать ваш платёж.</div>
+  </div>
+
+  <div class="method-panel" id="panel-kaspi">
+    <div class="row">
+      <span class="label">Kaspi номер</span>
+      <span class="value-row">
+        <span class="value" id="kaspi-phone">+7 747 347-55-29</span>
+        <button class="copy-icon" onclick="copyText('+77473475529', this)">⧉</button>
+      </span>
+    </div>
+    <div class="row"><span class="label">Получатель</span><span class="value">Никита Ж.</span></div>
+    <div class="row"><span class="label">Сумма</span><span class="value" id="kaspi-amount">6000 ₸</span></div>
+    <div class="row" style="border-top:1px dashed var(--line); padding-top:10px;"><span class="label" style="font-size:11.5px;">Ориентировочно, курс ~6₸ за 1₽</span></div>
+    <ol class="steps">
+      <li>Открой приложение Kaspi.kz</li>
+      <li>Переводы → По номеру телефона</li>
+      <li>Вставь скопированный номер, укажи сумму и переведи</li>
+    </ol>
+    <div class="comment-hint">💬 В комментарии к переводу укажи слово «гайд» — так мы быстрее сможем обработать ваш платёж.</div>
+  </div>
+
+  <a class="confirm-btn" id="confirm-link" href="#" target="_blank">Я оплатил(а) — сообщить в Telegram</a>
+  <p class="note">Кнопка откроет чат с ботом, где нужно будет прислать скриншот перевода для подтверждения.</p>
+  <p class="note">Совершая оплату, вы соглашаетесь с условиями <a href="oferta.pdf" target="_blank" style="color:var(--navy); font-weight:600;">публичной оферты</a>.</p>
+</div>
+
+<script>
+  const BOT_USERNAME = "Prodavat_neprodavaya_bot"; // замени, если username другой
+  const KZT_RATES = {"990": "6000 ₸", "1490": "9000 ₸", "4990": "30 000 ₸"};
+
+  function copyText(text, btn){
+    navigator.clipboard.writeText(text).then(()=>{
+      const old = btn.textContent;
+      btn.textContent = '✓';
+      btn.classList.add('copied');
+      setTimeout(()=>{ btn.textContent = old; btn.classList.remove('copied'); }, 1500);
+    });
+  }
+
+  function selectTariff(el, tariff){
+    document.querySelectorAll('.tariff-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('sbp-amount').textContent = tariff + '₽';
+    document.getElementById('kaspi-amount').textContent = KZT_RATES[tariff];
+    updateConfirmLink(tariff);
+  }
+  function selectMethod(el, method){
+    document.querySelectorAll('.method-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.method-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+method).classList.add('active');
+  }
+  function updateConfirmLink(tariff){
+    document.getElementById('confirm-link').href = 'https://t.me/' + BOT_USERNAME + '?start=paid_' + tariff;
+  }
+
+  // Обратный отсчёт скидки — 24 часа с первого захода ИМЕННО этого посетителя
+  function startCountdown(){
+    const KEY = 'discount_deadline';
+    let deadline = localStorage.getItem(KEY);
+    if (!deadline) {
+      deadline = Date.now() + 24*3600*1000;
+      localStorage.setItem(KEY, deadline);
+    }
+    deadline = parseInt(deadline);
+    const el = document.getElementById('countdown');
+    function tick(){
+      const left = deadline - Date.now();
+      if (left <= 0) {
+        el.textContent = '00:00:00';
+        return;
+      }
+      const h = String(Math.floor(left/3600000)).padStart(2,'0');
+      const m = String(Math.floor((left%3600000)/60000)).padStart(2,'0');
+      const s = String(Math.floor((left%60000)/1000)).padStart(2,'0');
+      el.textContent = `${h}:${m}:${s}`;
+      requestAnimationFrame(() => setTimeout(tick, 1000));
+    }
+    tick();
+  }
+  startCountdown();
+
+  // Предвыбор тарифа по ссылке вида oplata.html?tariff=1490
+  const params = new URLSearchParams(window.location.search);
+  const preselect = params.get('tariff');
+  if (preselect && KZT_RATES[preselect]) {
+    const tab = document.querySelector('.tariff-tab[data-tariff="' + preselect + '"]');
+    if (tab) selectTariff(tab, preselect);
+  } else {
+    updateConfirmLink('990');
+  }
+</script>
+</body>
+</html>
