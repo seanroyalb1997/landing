@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Продавать, не продавая — гайд от Никиты Жигульского</title>
+<style>
+  :root{
+    --navy:#1B2A4A; --navy-deep:#121D33; --orange:#E85D2F; --gold:#C79A3B;
+    --teal:#1B7F79; --ink:#1c1c1c; --paper:#FDFCFA; --line:#E4E1DA;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink); background:var(--paper); line-height:1.55;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+  a{color:inherit;}
+
+  /* HERO */
+  header.hero{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:#fff; padding:72px 0 88px; position:relative; overflow:hidden;
+  }
+  header.hero::after{
+    content:""; position:absolute; right:-120px; top:-120px; width:420px; height:420px;
+    border-radius:50%; background:radial-gradient(circle, rgba(232,93,47,0.25), transparent 70%);
+  }
+  .eyebrow{
+    display:inline-block; font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--gold); border:1px solid rgba(199,154,59,.5); border-radius:999px;
+    padding:6px 14px; margin-bottom:28px;
+  }
+  h1{
+    font-size:clamp(34px, 5.4vw, 54px); font-weight:800; letter-spacing:-0.02em;
+    line-height:1.08; max-width:760px;
+  }
+  h1 .accent{color:var(--orange);}
+  .sub{
+    margin-top:20px; font-size:19px; color:rgba(255,255,255,.82); max-width:620px;
+  }
+  .cta-row{margin-top:36px; display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    display:inline-block; padding:15px 28px; border-radius:10px; font-weight:700;
+    font-size:16px; text-decoration:none; transition:transform .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn-primary{background:var(--orange); color:#fff;}
+  .btn-ghost{background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.4);}
+
+  /* FUNNEL SIGNATURE */
+  .funnel-note{margin-top:52px; display:flex; align-items:flex-end; gap:6px; max-width:420px;}
+  .funnel-note .bar{background:rgba(255,255,255,.14); border-radius:4px 4px 0 0;}
+  .funnel-note .bar:nth-child(1){height:54px; flex:1.6;}
+  .funnel-note .bar:nth-child(2){height:38px; flex:1.15; background:rgba(232,93,47,.55);}
+  .funnel-note .bar:nth-child(3){height:24px; flex:.75; background:var(--gold);}
+  .funnel-caption{font-size:13px; color:rgba(255,255,255,.55); margin-top:10px;}
+
+  /* SECTIONS */
+  section{padding:64px 0;}
+  section.alt{background:#F4F1EC;}
+  h2{font-size:28px; font-weight:800; color:var(--navy); letter-spacing:-.01em; margin-bottom:8px;}
+  .lede{color:#555; font-size:16px; max-width:600px; margin-bottom:36px;}
+
+  .pain-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px;}
+  .pain-card{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 20px;
+  }
+  .pain-card b{color:var(--navy); font-size:15px;}
+  .pain-card p{margin-top:6px; font-size:14.5px; color:#555;}
+
+  .chapters{counter-reset:ch;}
+  .ch-item{
+    counter-increment:ch; display:flex; gap:16px; padding:14px 0; border-bottom:1px solid var(--line);
+  }
+  .ch-item::before{
+    content:counter(ch); font-weight:800; color:var(--gold); font-size:15px; min-width:24px;
+  }
+  .ch-item span{font-size:15.5px;}
+
+  .pricing{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px;}
+  .plan{
+    background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px 24px;
+    display:flex; flex-direction:column;
+  }
+  .plan.featured{border:2px solid var(--orange); position:relative;}
+  .plan.featured::before{
+    content:"ПОПУЛЯРНЫЙ"; position:absolute; top:-11px; left:24px; background:var(--orange);
+    color:#fff; font-size:11px; font-weight:800; letter-spacing:.05em; padding:4px 10px; border-radius:6px;
+  }
+  .plan .price{font-size:32px; font-weight:800; color:var(--navy); margin:10px 0 4px;}
+  .plan .price span{font-size:15px; color:#999; font-weight:500; text-decoration:line-through; margin-left:8px;}
+  .plan ul{margin-top:14px; padding-left:18px; font-size:14.5px; color:#444; flex:1;}
+  .plan li{margin-bottom:8px;}
+  .plan .btn{margin-top:20px; text-align:center;}
+
+  .about{display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap;}
+  .about-photo{
+    width:180px; height:180px; border-radius:16px; object-fit:cover; flex-shrink:0;
+    box-shadow:0 12px 28px rgba(27,42,74,.22);
+  }
+  .about p{font-size:15.5px; color:#444; max-width:560px;}
+  .socials{display:flex; gap:12px; margin-top:16px;}
+  .social-btn{
+    width:42px; height:42px; border-radius:10px; background:#fff; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; transition:transform .15s ease, border-color .15s ease;
+  }
+  .social-btn:hover{transform:translateY(-2px); border-color:var(--orange);}
+  .social-btn svg{width:20px; height:20px;}
+  .social-note{font-size:12px; color:#999; margin-top:10px; max-width:480px;}
+
+  footer{background:var(--navy-deep); color:rgba(255,255,255,.7); padding:44px 0; font-size:13.5px;}
+  footer .cols{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  footer h3{color:#fff; font-size:14px; margin-bottom:10px;}
+  footer a.link{color:var(--gold); text-decoration:none;}
+  @media (max-width:600px){ footer .cols{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Реальный кейс, не теория</span>
+    <h1>Как я заработал <span class="accent">500 000₽+</span><br>с одного видео на YouTube</h1>
+    <p class="sub">Меньше 4000 просмотров. Ноль рекламного бюджета. Моя пошаговая система для тех, кто уже что-то продаёт, но не получает заявок из соцсетей.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="oplata.html" target="_blank">Перейти к оплате</a>
+      <a class="btn btn-ghost" href="#pricing">Смотреть тарифы</a>
+    </div>
+    <div class="funnel-note">
+      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    </div>
+    <div class="funnel-caption">Видео → заявки → оплата. Воронка, которую разбираем в гайде по фразам.</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Знакомо?</h2>
+    <p class="lede">Гайд закрывает конкретные боли тех, кто что-то умеет, но не может превратить это в поток клиентов.</p>
+    <div class="pain-grid">
+      <div class="pain-card"><b>Постишь — а заявок нет</b><p>Красивый контент есть, а обращений от него ноль.</p></div>
+      <div class="pain-card"><b>Не хочешь быть навязчивым</b><p>Продавать в духе «купи-купи» — не твоё, и это нормально.</p></div>
+      <div class="pain-card"><b>Нет бюджета на рекламу</b><p>Хочется системы, которая работает без вложений в таргет.</p></div>
+      <div class="pain-card"><b>Не понимаешь воронку</b><p>Заявки идут у других, а как выстроить свою — непонятно.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Что внутри гайда</h2>
+    <p class="lede">18 страниц, разбор реального видео по фразам — что говорилось и почему это сработало.</p>
+    <div class="chapters">
+      <div class="ch-item"><span>Почему «постишь», но не продаёшь</span></div>
+      <div class="ch-item"><span>Воронка продаж и конверсия — считаем деньги</span></div>
+      <div class="ch-item"><span>Принцип «боль — кнопка»</span></div>
+      <div class="ch-item"><span>Как найти боль своей аудитории</span></div>
+      <div class="ch-item"><span>Сторителлинг — продажа через историю</span></div>
+      <div class="ch-item"><span>Полный разбор видео — фраза за фразой</span></div>
+      <div class="ch-item"><span>Офферы и как поднимать чек</span></div>
+      <div class="ch-item"><span>Обработка заявок — не теряй горячих клиентов</span></div>
+      <div class="ch-item"><span>Возражения — что делать, если не купили</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Тарифы</h2>
+    <p class="lede">Выбирай глубину погружения — от самостоятельного изучения до личной стратегии.</p>
+    <div class="pricing">
+      <div class="plan">
+        <div>Гайд</div>
+        <div class="price">990₽ <span>2000₽</span></div>
+        <ul>
+          <li>PDF-гайд, 18 страниц</li>
+          <li>Разбор реального видео по фразам</li>
+          <li>Таблица техник продаж</li>
+        </ul>
+        <a class="btn btn-primary" href="oplata.html?tariff=990" target="_blank">Забрать гайд</a>
+      </div>
+      <div class="plan featured">
+        <div>Гайд + чат</div>
+        <div class="price">1490₽ <span>3000₽</span></div>
+        <ul>
+          <li>Всё из тарифа «Гайд»</li>
+          <li>Доступ в закрытый чат с разборами</li>
+          <li>Живые кейсы и обратная связь</li>
+        </ul>
+        <a class="btn btn-primary" href="oplata.html?tariff=1490" target="_blank">Выбрать</a>
+      </div>
+      <div class="plan">
+        <div>Гайд + чат + созвон</div>
+        <div class="price">4990₽ <span>10000₽</span></div>
+        <ul>
+          <li>Всё из тарифа «Гайд + чат»</li>
+          <li>Личный созвон 30-60 минут</li>
+          <li>Разбор твоей ниши и стратегии</li>
+        </ul>
+        <a class="btn btn-primary" href="oplata.html?tariff=4990" target="_blank">Выбрать</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Автор</h2>
+    <div class="about">
+      <img class="about-photo" src="author_photo.jpeg" alt="Никита Жигульский">
+      <div>
+        <p>Никита Жигульский — больше 10 лет в продажах: холодные звонки, построение реферальной команды на 1250+ партнёров в разных странах, собственные digital-проекты. Гайд основан на личном опыте и реальном кейсе с видео про визу, которое приносит заявки больше двух лет.</p>
+        <div class="socials">
+          <a class="social-btn" href="https://www.instagram.com/nikita_sean?igsh=Mjh4OTRkeWd6cW1x&utm_source=qr" target="_blank" title="Instagram*" rel="nofollow noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          </a>
+          <a class="social-btn" href="https://youtube.com/@nikita_sean?si=D362t-K3_UAcgjgv" target="_blank" title="YouTube">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3V9z" fill="#1B2A4A" stroke="none"/></svg>
+          </a>
+          <a class="social-btn" href="https://t.me/nikita_sean1" target="_blank" title="Telegram-канал">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2"><path d="M21 3L2 11l6 2 2 6 3-4 5 3 3-15z"/></svg>
+          </a>
+        </div>
+        <div class="social-note">*Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой на территории РФ.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3>Контакты и реквизиты</h3>
+        <div>Жигульский Никита Александрович</div>
+        <div>ИНН 668510742707</div>
+        <div>Плательщик НПД (самозанятый)</div>
+        <div style="margin-top:8px;">Email: nikita_5.97@mail.ru</div>
+        <div>Telegram: <a class="link" href="https://t.me/nikita_sean">@nikita_sean</a></div>
+      </div>
+      <div>
+        <h3>Документы</h3>
+        <div><a class="link" href="oferta.pdf" target="_blank">Публичная оферта</a></div>
+        <div style="margin-top:14px; color:rgba(255,255,255,.45);">Продукт носит информационный характер и основан на личном опыте автора. Результат зависит от действий заказчика и не гарантируется.</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
